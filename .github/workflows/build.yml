@@ -1,0 +1,31 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Susun struktur proyek
+        run: |
+          mkdir -p app/src/main/java/com/example/batteryscan
+          mv root-build.gradle.kts build.gradle.kts
+          mv app-build.gradle.kts app/build.gradle.kts
+          mv AndroidManifest.xml app/src/main/
+          mv MainActivity.kt app/src/main/java/com/example/batteryscan/
+          mkdir -p app/src/main/res/drawable
+          mv ic_launcher.xml app/src/main/res/drawable/
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+      - name: Build APK
+        run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BatteryScan-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
